@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Games Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#0f172a;
+  color:#e5e7eb;
+  text-align:center;
+}
+header{
+  background:#020617;
+  padding:20px;
+  font-size:26px;
+  font-weight:bold;
+}
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:20px;
+}
+.card{
+  background:#020617;
+  border-radius:16px;
+  padding:20px;
+}
+button{
+  padding:10px 16px;
+  border:none;
+  border-radius:10px;
+  background:#38bdf8;
+  color:#020617;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{background:#0ea5e9}
+canvas{background:black;border-radius:12px}
+.controls button{width:60px;margin:3px}
+.ad{
+  grid-column:1/-1;
+  margin:20px auto;
+}
+</style>
+
+<!-- 🔥 PropellerAds POPUNDER -->
+<script async src="https://upgulpinon.com/1?z=YOUR_ZONE_ID"></script>
+
+</head>
+<body>
+
+<header>🎮 Mini Games Hub</header>
+
+<div class="container">
+
+<!-- 🖱 CLICKER -->
+<div class="card">
+<h2>🖱 Clicker</h2>
+<button onclick="score++">CLICK</button>
+<p>Score: <span id="score">0</span></p>
+</div>
+
+<!-- 🔢 GUESS -->
+<div class="card">
+<h2>🔢 Guess 1–10</h2>
+<input id="guessInput" type="number">
+<button onclick="checkGuess()">Guess</button>
+<p id="guessResult"></p>
+</div>
+
+<!-- 📢 AD -->
+<div class="ad">
+<script async src="https://upgulpinon.com/1?z=YOUR_BANNER_ZONE_ID"></script>
+</div>
+
+<!-- 🐍 SNAKE -->
+<div class="card">
+<h2>🐍 Snake</h2>
+<canvas id="snake" width="300" height="300"></canvas>
+<p>Score: <span id="snakeScore">0</span></p>
+<button onclick="startSnake()">Restart</button>
+<div class="controls">
+<button onclick="setDir(0,-10)">⬆️</button><br>
+<button onclick="setDir(-10,0)">⬅️</button>
+<button onclick="setDir(10,0)">➡️</button><br>
+<button onclick="setDir(0,10)">⬇️</button>
+</div>
+</div>
+
+<!-- 🐦 FLAPPY -->
+<div class="card">
+<h2>🐦 Flappy</h2>
+<canvas id="flappy" width="300" height="400"></canvas>
+<p>Score: <span id="flappyScore">0</span></p>
+<p>Tap / Click to fly</p>
+</div>
+
+<!-- 📢 AD -->
+<div class="ad">
+<script async src="https://upgulpinon.com/1?z=YOUR_BANNER_ZONE_ID"></script>
+</div>
+
+<!-- ⚡ REACTION -->
+<div class="card">
+<h2>⚡ Reaction Test</h2>
+<p id="reactText">Wait for green…</p>
+<button onclick="startReact()">Start</button>
+</div>
+
+<!-- 🪙 COIN RAIN -->
+<div class="card">
+<h2>🪙 Coin Rain</h2>
+<canvas id="coin" width="300" height="300"></canvas>
+<p>Score: <span id="coinScore">0</span></p>
+</div>
+
+</div>
+
+<script>
+// CLICKER
+let score=0;
+const scoreSpan=document.getElementById("score");
+setInterval(()=>scoreSpan.innerText=score,100);
+
+// GUESS
+const secret=Math.floor(Math.random()*10)+1;
+function checkGuess(){
+  const g=Number(guessInput.value);
+  guessResult.innerText=g===secret?"🎉 Correct!":"❌ Try again";
+}
+
+// SNAKE
+const sCanvas=document.getElementById("snake");
+const sCtx=sCanvas.getContext("2d");
+let snake,food,sDir,scoreS,loopS;
+
+function startSnake(){
+  snake=[{x:150,y:150}];
+  food=randFood();
+  sDir={x:10,y:0};
+  scoreS=0;
+  snakeScore.innerText=0;
+  clearInterval(loopS);
+  loopS=setInterval(updateSnake,120);
+}
+function randFood(){
+  return {x:Math.floor(Math.random()*30)*10,y:Math.floor(Math.random()*30)*10};
+}
+function setDir(x,y){
+  if((x&&sDir.x===0)||(y&&sDir.y===0)) sDir={x,y};
+}
+function updateSnake(){
+  const h={x:snake[0].x+sDir.x,y:snake[0].y+sDir.y};
+  if(h.x<0||h.y<0||h.x>=300||h.y>=300) return startSnake();
+  snake.unshift(h);
+  if(h.x===food.x&&h.y===food.y){
+    scoreS++;snakeScore.innerText=scoreS;food=randFood();
+  } else snake.pop();
+  sCtx.clearRect(0,0,300,300);
+  sCtx.fillStyle="lime";
+  snake.forEach(p=>sCtx.fillRect(p.x,p.y,10,10));
+  sCtx.fillStyle="red";
+  sCtx.fillRect(food.x,food.y,10,10);
+}
+startSnake();
+
+// FLAPPY
+const fCanvas=document.getElementById("flappy");
+const fCtx=fCanvas.getContext("2d");
+let birdY=200,vel=0,fScore=0;
+document.addEventListener("click",()=>vel=-6);
+setInterval(()=>{
+  fCtx.clearRect(0,0,300,400);
+  vel+=0.4; birdY+=vel;
+  if(birdY<0||birdY>380){birdY=200;vel=0;fScore=0;}
+  fCtx.fillStyle="yellow";
+  fCtx.fillRect(50,birdY,20,20);
+  fScore++; flappyScore.innerText=fScore;
+},20);
+
+// REACTION
+let reactReady=false;
+function startReact(){
+  reactText.innerText="Wait...";
+  reactReady=false;
+  setTimeout(()=>{
+    reactReady=true;
+    reactText.innerText="CLICK!";
+  },Math.random()*3000+1000);
+}
+document.addEventListener("click",()=>{
+  if(reactReady){
+    reactText.innerText="⚡ Nice reaction!";
+    reactReady=false;
+  }
+});
+
+// COIN RAIN
+const c=document.getElementById("coin");
+const cx=c.getContext("2d");
+let coins=[],coinScore=0;
+setInterval(()=>{
+  cx.clearRect(0,0,300,300);
+  if(Math.random()<0.05) coins.push({x:Math.random()*280,y:0});
+  coins.forEach(o=>{
+    o.y+=3;
+    cx.fillStyle="gold";
+    cx.fillRect(o.x,o.y,10,10);
+    if(o.y>280){coinScore++; coinScoreEl.innerText=coinScore;}
+  });
+},30);
+const coinScoreEl=document.getElementById("coinScore");
+</script>
+
+</body>
+</html>
